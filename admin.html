@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="tg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Админ — Магазини орд</title>
+<style>
+:root{--bg:#eef1f4;--c:#fff;--t:#16222e;--m:#6b7886;--a:#16324f;--at:#fff;--o:#b9770e;--b:#d9dfe6;--g:#1d7a4f;--r:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f161d;--c:#18222c;--t:#e8eef4;--m:#8b9aa9;--a:#6fa8dc;--at:#0f161d;--o:#e0a53f;--b:#2a3744;--g:#4cc38a;--r:#ff7b6b}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--t);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding:12px 12px 24px;max-width:720px;margin:auto}h1{font-size:26px;margin:8px 0 16px}h2{font-size:19px;margin:18px 0 8px}h3{margin:0 0 10px}
+button{font:inherit;border:0;border-radius:10px;padding:12px 14px;background:var(--a);color:var(--at);font-weight:600;cursor:pointer}
+button.b2{background:var(--b);color:var(--t)}button.red{background:var(--r);color:#fff}button.grn{background:var(--g);color:#fff}
+input,select{font:inherit;width:100%;padding:11px;border:1px solid var(--b);border-radius:10px;background:var(--c);color:var(--t);margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.big{padding:30px 10px;font-size:20px;background:var(--c);color:var(--t);border:2px solid var(--b)}.big small{display:block;color:var(--m);font-weight:400;font-size:14px;margin-top:4px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.card img,.ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--b);display:flex;align-items:center;justify-content:center;font-size:40px}
+.pr{color:var(--o);font-weight:700;font-size:18px}small,.m{color:var(--m)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--c);border-top:1px solid var(--b);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;max-width:720px;margin:auto}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row3 button{padding:10px 4px;font-size:14px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.box2{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin:8px 0}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--b)}.kv:last-child{border:0}.kv b{font-variant-numeric:tabular-nums}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--b)}th:first-child,td:first-child{text-align:left}
+.pos{color:var(--g)}.neg{color:var(--r)}
+#m{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:16px;z-index:9}#m.on{display:flex}
+.box{background:var(--c);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow:auto}.box .row{margin-top:8px}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--a);color:var(--at);padding:10px 16px;border-radius:20px;z-index:10;display:none}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.line .n{flex:1}.line button{padding:6px 12px}
+</style></head><body><div id="app"></div><div id="m"></div><div id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyBq2jk4FLg1DDr2kWLn6VMR0AX8EPtBReM",authDomain:"ord-store-855fb.firebaseapp.com",projectId:"ord-store-855fb",databaseURL:"https://ord-store-855fb-default-rtdb.asia-southeast1.firebasedatabase.app",storageBucket:"ord-store-855fb.firebasestorage.app",messagingSenderId:"265397456975",appId:"1:265397456975:web:3804228228671eda49da3a"};
+firebase.initializeApp(CFG);const fdb=firebase.database();
+const KEYS=['p','s','r','e','ar','ad','pw'],last={};
+let D={p:[],s:[],r:[],e:[],ar:[],ad:[],pw:{c:'1111',a:'0000'}};
+const save=()=>{KEYS.forEach(k=>{const v=JSON.stringify(D[k]);if(v!==last[k]){last[k]=v;fdb.ref('store/'+k).set(v).catch(e=>toast('Хатои база: '+e.message))}})};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f=n=>(Math.round(n)||0).toLocaleString('ru-RU')+' с.',td=()=>new Date().toISOString().slice(0,10),P=id=>D.p.find(x=>x.id==id);
+const nid=a=>a.reduce((m,x)=>Math.max(m,x.id||0),0)+1,im=p=>p.img?`<img src="${p.img}" alt="">`:'<div class="ph">🌾</div>';
+const opts=()=>D.p.map(p=>`<option value="${p.id}">${esc(p.n)} (${p.qty})</option>`).join('');
+let S={v:'home',cart:{},k:1,mo:td().slice(0,7),acc:false,cash:'',hd:'',img:''},CB=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function modal(h){$('#m').innerHTML='<div class="box">'+h+'</div>';$('#m').className='on'}
+function closeM(){$('#m').className=''}
+function ask(t,role,cb){CB=cb;modal(`<h3>${t}</h3><input id="pw" type="password" inputmode="numeric" placeholder="Парол"><div class="row"><button class="b2" onclick="closeM()">Бекор</button><button onclick="okPw('${role}')">ОК</button></div>`);setTimeout(()=>$('#pw').focus(),50)}
+function okPw(r){const v=$('#pw').value;closeM();if(v===D.pw[r])CB();else toast('Парол нодуруст')}
+function go(v){S.v=v;R()}function R(){try{$('#app').innerHTML=V[S.v]()}catch(e){$('#app').innerHTML='<h2>Хато</h2><p>'+esc(e.message)+'</p><button onclick="S.v=\'home\';R()">Ба хона</button>'}scrollTo(0,0)}
+const back=(to,t='← Ба қафо')=>`<button class="b2" onclick="go('${to}')" style="margin-bottom:10px">${t}</button>`;
+function agg(A,B){const m={},g=(id,n)=>m[id]||(m[id]={n,q:0,s:0,c:0});
+A.forEach(x=>x.i.forEach(i=>{const o=g(i.pid,i.n);o.q+=i.q;o.s+=i.q*i.p;o.c+=i.q*i.c}));
+B.filter(r=>r.type=='customer').forEach(r=>{const o=g(r.pid,r.n);o.q-=r.q;o.s-=r.s;o.c-=r.q*r.c});
+const a=Object.values(m),T=a.reduce((t,o)=>({q:t.q+o.q,s:t.s+o.s,c:t.c+o.c}),{q:0,s:0,c:0});return{a,T}}
+const tbl=a=>`<div class="sc"><table><tr><th>Орд</th><th>Чанд</th><th>Фурӯш</th><th>Фоида</th></tr>${a.map(o=>`<tr><td>${esc(o.n)}</td><td>${o.q}</td><td>${f(o.s)}</td><td>${f(o.s-o.c)}</td></tr>`).join('')||'<tr><td colspan=4 class=m>Ҳоло холӣ</td></tr>'}</table></div>`;
+const kv=(a,b,c='')=>`<div class="kv"><span>${a}</span><b class="${c}">${b}</b></div>`;
+const cartSum=()=>Object.entries(S.cart).reduce((s,[id,q])=>s+q*P(id).price,0),cartN=()=>Object.values(S.cart).reduce((s,q)=>s+q,0);
+
+const V={
+home:()=>`<h1>🌾 Магазини орд</h1><div class="grid2"><button class="big" onclick="ask('Парол — кассир','c',()=>go('kassa'))">🧾<br>Кассир<small>Открит смена</small></button><button class="big" onclick="ask('Парол — админ','a',()=>go('adm'))">⚙️<br>Админ</button></div><button class="big" style="width:100%;margin-top:10px;padding:22px 10px" onclick="ask('Парол — кассир','c',()=>go('quick'))">⚡ Бистрая закрит<small>Боқимондаро ворид кунед</small></button>`,
+quick:()=>`${back('home')}<h2>⚡ Бистрая закрит</h2><p class="m">Бегоҳ аз ҳар орд чанд дона монд, ворид кунед. Холиро нагузоред, он тағир намеёбад.</p>${D.p.map(p=>`<div class="box2"><div class="top"><b>${esc(p.n)}</b><span class="pr">${f(p.price)}</span></div><small>Дар склад ҳоло: ${p.qty}</small><input id="q${p.id}" type="number" inputmode="numeric" min="0" placeholder="Боқӣ монд (дона)"></div>`).join('')||'<p class="m">Орд нест.</p>'}<button class="red" style="width:100%" onclick="qclose()">Закрит</button>`,
+qres:()=>{const {a,T}=agg([S.qr],[]);return`<h2>Хулоса</h2>${tbl(a)}<div class="box2">${kv('Ҳамагӣ фурӯхтем',T.q+' дона')}${kv('Ҳамагӣ пул',f(T.s))}</div><p class="m">Дар Админ → Закрити имрӯза пули нақдро ворид карда, расчот кунед.</p><button style="width:100%" onclick="go('home')">Ба хона</button>`},
+kassa:()=>`${back('home')}<h2>Кассаро интихоб кунед</h2><div class="grid2"><button class="big" onclick="S.k=1;go('shop')">Касса 1</button><button class="big" onclick="S.k=2;go('shop')">Касса 2</button></div>`,
+shop:()=>`<div class="top"><b>Касса ${S.k}</b><span class="m">${new Date().toLocaleDateString('ru-RU')}</span></div><div class="grid">${D.p.map(p=>`<div class="card" onclick="add(${p.id})">${im(p)}<b>${esc(p.n)}</b><span class="pr">${f(p.price)}</span><small>Склад: ${p.qty}${S.cart[p.id]?' · 🛒 '+S.cart[p.id]:''}</small></div>`).join('')||'<p class="m">Орд нест. Админ орд илова кунад.</p>'}</div><div style="height:170px"></div><div class="bar">${cartN()?`<button class="grn" onclick="go('cart')">🛒 Сабад: ${cartN()} · ${f(cartSum())}</button>`:''}<div class="row3"><button class="b2" onclick="retForm('customer')">Вазврат</button><button class="b2" onclick="expForm()">Харочот</button><button class="red" onclick="ask('Парол — закрит смена','c',()=>{S.cart={};go('home')})">Закрит смена</button></div></div>`,
+cart:()=>`${back('shop')}<h2>Сабад</h2>${Object.entries(S.cart).map(([id,q])=>{const p=P(id);return`<div class="line"><span class="n">${esc(p.n)}<br><small>${f(p.price)} × ${q} = ${f(p.price*q)}</small></span><button class="b2" onclick="chg(${id},-1)">−</button><b>${q}</b><button class="b2" onclick="chg(${id},1)">+</button></div>`}).join('')||'<p class="m">Сабад холист.</p>'}<h2>Ҳамагӣ: ${f(cartSum())}</h2>${cartN()?'<button class="grn" style="width:100%" onclick="pay()">Пардохт</button>':''}`,
+adm:()=>`${back('home','← Баромад')}<h1>⚙️ Админ</h1><div class="grid2">${[['month','📊','Ҳисоби моҳона'],['close','🔒','Закрити имрӯза'],['stock','📦','Склад'],['ret','↩️','Вазврат'],['hist','🕘','История'],['price','💲','Тағири нарх'],['inc','➕','Ворид кардан'],['arch','🗂','Архиви моҳона']].map(x=>`<button class="big" style="padding:22px 6px;font-size:16px" onclick="go('${x[0]}')">${x[1]}<br>${x[2]}</button>`).join('')}</div><button class="b2" style="margin-top:14px" onclick="pwForm()">🔑 Тағири парол</button>`,
+month:()=>{const A=D.s.filter(x=>x.d.startsWith(S.mo)),B=D.r.filter(x=>x.d.startsWith(S.mo)),E=D.e.filter(x=>x.d.startsWith(S.mo)),{a,T}=agg(A,B),ex=E.reduce((s,x)=>s+x.s,0);
+return`${back('adm')}<h2>Ҳисоби моҳона</h2><input type="month" value="${S.mo}" onchange="S.mo=this.value;R()"><div class="box2">${kv('Ҳамагӣ орд фурӯхта шуд',T.q+' дона')}${kv('Ҳамагӣ фурӯш',f(T.s))}${kv('Аз бор (нархи харид)',f(T.c))}${kv('Фоида',f(T.s-T.c),'pos')}${kv('Харочот',f(ex),'neg')}${kv('Фоидаи холис',f(T.s-T.c-ex),T.s-T.c-ex<0?'neg':'pos')}</div><h2>Ҳар орд алоҳида</h2>${tbl(a)}`},
+close:()=>{const A=D.s.filter(x=>!x.done),B=D.r.filter(x=>!x.done),E=D.e.filter(x=>!x.done),{a,T}=agg(A,B),ex=E.reduce((s,x)=>s+x.s,0),exp=T.s-ex,cash=parseFloat(S.cash)||0,df=cash-exp;
+return`${back('adm')}<h2>Закрити имрӯза</h2><p class="m">Чекҳо: ${A.length}</p>${tbl(a)}<div class="box2">${kv('Фурӯш (бо вазврат)',f(T.s))}${kv('Харочот',f(ex),'neg')}${kv('Бояд пули нақд бошад',f(exp))}</div><h2>Харочот</h2><div class="box2">${E.map(x=>kv(esc(x.why),f(x.s))).join('')||'<span class="m">Харочот нест</span>'}</div><button class="b2" onclick="expForm()">+ Харочот</button><h2>Пули нақди овардашуда</h2><input id="cash" type="number" inputmode="decimal" placeholder="Чанд сомон?" value="${S.cash}" ${S.acc?'disabled':''}>${S.acc?`<div class="box2">${kv(df==0?'Баробар':df>0?'Зиёд':'Кам',f(Math.abs(df)),df>=0?'pos':'neg')}</div><div class="row"><button class="b2" onclick="S.acc=false;R()">Назад</button><button class="grn" onclick="settle()">Расчот</button></div>`:'<button class="grn" style="width:100%" onclick="S.cash=$(\'#cash\').value;S.acc=true;R()">Принят</button>'}`},
+stock:()=>`${back('adm')}<h2>Склад</h2><div class="sc"><table><tr><th>Орд</th><th>Дона</th><th>Нарх</th><th>Ҷамъ</th><th>Охирин бор</th></tr>${D.p.map(p=>`<tr><td>${esc(p.n)}</td><td>${p.qty}</td><td>${f(p.cost)}</td><td>${f(p.qty*p.cost)}</td><td>${p.last||'—'}</td></tr>`).join('')}</table></div><div class="box2">${kv('Арзиши ҳамаи склад',f(D.p.reduce((s,p)=>s+p.qty*p.cost,0)))}</div>`,
+ret:()=>`${back('adm')}<h2>Вазврат</h2><button onclick="retForm('supplier')">+ Вазврати орд аз склад</button><div style="margin-top:10px">${[...D.r].reverse().map(r=>`<div class="box2"><b>${esc(r.n)}</b> × ${r.q}<br><small>${r.d} · ${r.type=='customer'?'аз харидор':'аз склад'} · ${esc(r.why||'—')}</small></div>`).join('')||'<p class="m">Вазврат нест.</p>'}</div>`,
+hist:()=>{const ds=[...new Set(D.ad.map(x=>x.d))].sort().reverse();
+if(S.hd){const L=D.ad.filter(x=>x.d==S.hd);return`<button class="b2" onclick="S.hd='';R()" style="margin-bottom:10px">← Ба қафо</button><h2>${S.hd}</h2>${L.map(x=>`<div class="box2"><b>${esc(x.n)}</b><br>${x.q} дона × ${f(x.c)} = ${f(x.q*x.c)}<br><small>Баъд аз бор мондааст: ${x.after}</small></div>`).join('')}`}
+return`${back('adm')}<h2>История</h2>${ds.map(d=>`<button class="b2" style="width:100%;margin:4px 0;text-align:left" onclick="S.hd='${d}';R()">${d} · ${D.ad.filter(x=>x.d==d).length} навъ</button>`).join('')||'<p class="m">Ҳоло бор наомадааст.</p>'}`},
+price:()=>`${back('adm')}<h2>Тағири нархнома</h2>${D.p.map(p=>`<div class="box2"><b>${esc(p.n)}</b><input id="pr${p.id}" type="number" inputmode="decimal" value="${p.price}"></div>`).join('')}<button class="grn" style="width:100%" onclick="D.p.forEach(p=>p.price=parseFloat($('#pr'+p.id).value)||0);save();toast('Нарх нигоҳ дошта шуд');go('adm')">Нигоҳ доштан</button>`,
+inc:()=>`${back('adm')}<h2>Ворид кардан</h2><div class="box2"><label>Орд</label><select id="ip">${opts()}</select><label>Чанд дона омад</label><input id="iq" type="number" inputmode="numeric"><label>Нархи харид (як дона)</label><input id="ic" type="number" inputmode="decimal"><button class="grn" style="width:100%;margin-top:8px" onclick="income()">Приход</button></div><button class="b2" onclick="newProd()">+ Орди нав (ном ва акс)</button>`,
+arch:()=>`${back('adm')}<h2>Архиви моҳона</h2>${[...D.ar].reverse().map(x=>`<details class="box2"><summary><b>${x.d}</b> · ${f(x.rev)} · <span class="${x.df>=0?'pos':'neg'}">${x.df>=0?'+':''}${f(x.df)}</span></summary>${kv('Фурӯш',f(x.rev))}${kv('Фоида',f(x.rev-x.cost),'pos')}${kv('Харочот',f(x.ex),'neg')}${kv('Нақд омад',f(x.cash))}${tbl(x.a)}</details>`).join('')||'<p class="m">Архив холист.</p>'}`
+};
+function qclose(){const it=[];let bad='';D.p.forEach(p=>{const v=$('#q'+p.id).value;if(v==='')return;const r=parseInt(v);if(isNaN(r)||r<0||r>p.qty){bad=p.n;return}if(p.qty-r>0)it.push({pid:p.id,n:p.n,q:p.qty-r,p:p.price,c:p.cost,r})});
+if(bad)return toast('Боқӣ нодуруст: '+bad);if(!it.length)return toast('Боқиро ворид кунед');
+it.forEach(x=>{P(x.pid).qty=x.r});const i=it.map(x=>({pid:x.pid,n:x.n,q:x.q,p:x.p,c:x.c}));
+const sale={id:nid(D.s),t:new Date().toISOString(),d:td(),k:0,i,s:i.reduce((s,x)=>s+x.q*x.p,0),done:false};D.s.push(sale);S.qr=sale;save();go('qres')}
+function add(id){const p=P(id);if((S.cart[id]||0)+1>p.qty)return toast('Дар склад кофӣ нест');S.cart[id]=(S.cart[id]||0)+1;R()}
+function chg(id,d){const p=P(id),q=(S.cart[id]||0)+d;if(q>p.qty)return toast('Дар склад кофӣ нест');if(q<=0)delete S.cart[id];else S.cart[id]=q;R()}
+function pay(){const i=Object.entries(S.cart).map(([id,q])=>{const p=P(id);p.qty-=q;return{pid:p.id,n:p.n,q,p:p.price,c:p.cost}});
+D.s.push({id:nid(D.s),t:new Date().toISOString(),d:td(),k:S.k,i,s:cartSum(),done:false});S.cart={};save();toast('Пардохт шуд ✓');go('shop')}
+function retForm(type){modal(`<h3>${type=='customer'?'Вазврати харидор':'Вазврат аз склад'}</h3><select id="rp">${opts()}</select><input id="rq" type="number" inputmode="numeric" placeholder="Чанд дона"><input id="rw" placeholder="Сабаб"><div class="row"><button class="b2" onclick="closeM()">Бекор</button><button onclick="doRet('${type}')">Сабт</button></div>`)}
+function doRet(type){const p=P($('#rp').value),q=parseInt($('#rq').value);if(!p||!q||q<=0)return toast('Шумораро ворид кунед');if(type=='supplier'&&q>p.qty)return toast('Дар склад кам аст');
+p.qty+=type=='customer'?q:-q;D.r.push({id:nid(D.r),d:td(),t:new Date().toISOString(),pid:p.id,n:p.n,q,s:q*p.price,c:p.cost,why:$('#rw').value,type,done:false});save();closeM();toast('Вазврат сабт шуд');R()}
+function expForm(){modal(`<h3>Харочот</h3><input id="ew" placeholder="Барои чӣ?"><input id="es" type="number" inputmode="decimal" placeholder="Чанд сомон?"><div class="row"><button class="b2" onclick="closeM()">Бекор</button><button onclick="doExp()">Сабт</button></div>`)}
+function doExp(){const s=parseFloat($('#es').value);if(!s)return toast('Маблағро ворид кунед');D.e.push({d:td(),why:$('#ew').value||'Харочот',s,done:false});save();closeM();toast('Харочот сабт шуд');R()}
+function income(){const p=P($('#ip').value),q=parseInt($('#iq').value),c=parseFloat($('#ic').value);if(!p||!q||q<=0||isNaN(c))return toast('Ҳамаро пур кунед');
+p.cost=p.qty+q?(p.qty*p.cost+q*c)/(p.qty+q):c;p.qty+=q;p.last=td();D.ad.push({d:td(),pid:p.id,n:p.n,q,c,after:p.qty});save();toast('Приход шуд ✓');R()}
+function newProd(){S.img='';modal(`<h3>Орди нав</h3><input id="nn" placeholder="Ном"><input id="np" type="number" inputmode="decimal" placeholder="Нархи фурӯш"><input id="nf" type="file" accept="image/*" onchange="pick(this)"><div id="pv"></div><div class="row"><button class="b2" onclick="closeM()">Бекор</button><button onclick="addProd()">Илова</button></div>`)}
+function pick(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,240/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.img=c.toDataURL('image/jpeg',.7);$('#pv').innerHTML=`<img src="${S.img}" style="width:100%;border-radius:8px">`};i.src=r.result};r.readAsDataURL(fl)}
+function addProd(){const n=$('#nn').value.trim();if(!n)return toast('Номро ворид кунед');D.p.push({id:nid(D.p),n,img:S.img,price:parseFloat($('#np').value)||0,cost:0,qty:0,last:''});save();closeM();toast('Орд илова шуд');R()}
+function pwForm(){modal(`<h3>Тағири парол</h3><input id="p1" type="password" placeholder="Паролӣ кассир (нав)"><input id="p2" type="password" placeholder="Паролӣ админ (нав)"><div class="row"><button class="b2" onclick="closeM()">Бекор</button><button onclick="if($('#p1').value)D.pw.c=$('#p1').value;if($('#p2').value)D.pw.a=$('#p2').value;save();closeM();toast('Нигоҳ дошта шуд')">Сабт</button></div>`)}
+function settle(){const A=D.s.filter(x=>!x.done),B=D.r.filter(x=>!x.done),E=D.e.filter(x=>!x.done),{a,T}=agg(A,B),ex=E.reduce((s,x)=>s+x.s,0),cash=parseFloat(S.cash)||0;
+D.ar.push({d:td(),rev:T.s,cost:T.c,ex,cash,df:cash-(T.s-ex),a});[...A,...B,...E].forEach(x=>x.done=true);S.acc=false;S.cash='';save();toast('Ба архиви моҳона рафт ✓');go('adm')}
+V.home=()=>`<h1>⚙️ Админ</h1><button class="big" style="width:100%" onclick="ask('Парол — админ','a',()=>go('adm'))">Воридшавӣ</button>`;
+R();
+KEYS.forEach(k=>fdb.ref('store/'+k).on('value',d=>{const v=d.val();if(v===null||v===undefined)return;if(v===last[k])return;last[k]=v;D[k]=JSON.parse(v);
+if($('#m').className!=='on'&&!['quick','inc','price','close','cart'].includes(S.v))R()},e=>toast('Хатои база: '+e.message)));
+</script></body></html>
